@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Bangla AI Study Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090a;--panel:#111113;--line:#232326;--text:#fff;--muted:#9a9aa3;--red:#7c6cff;--ok:#3ddc97;--bad:#ff8a8a;--ff:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font:400 16px/1.7 var(--ff);background:radial-gradient(ellipse 60% 70% at 0% 45%,#1d1545 0%,transparent 60%),var(--bg);position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/90px 90px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/90px 90px;pointer-events:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{position:relative;max-width:1280px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 80px}
+.nav{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:60px;padding:22px clamp(18px,3vw,44px);background:rgba(12,12,13,.6);backdrop-filter:blur(8px)}
+.logo{font-weight:800;color:var(--red);font-size:20px;line-height:1.1;cursor:pointer;letter-spacing:-.02em;margin-right:auto}
+.logo small{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:700}
+.pillnav{display:flex;gap:4px;border:1px solid var(--line);background:#121214;border-radius:40px;padding:6px 14px}
+.pillnav button{background:none;border:0;cursor:pointer;font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:12px 18px;color:#d8d8de}
+.pillnav button:hover,.pillnav .on{color:var(--red)}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;border:0;border-radius:40px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;padding:15px 26px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--red)}
+.cta.big{font-size:17px;padding:22px 38px}
+.cta:disabled{opacity:.5}
+.ghost{background:transparent;border:1px solid var(--line);color:#fff}
+.ghost:hover{border-color:var(--red);box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:40px;padding:8px 8px 8px 16px;font-size:14px}
+.chip button{border:0;background:var(--line);border-radius:30px;padding:2px 12px;cursor:pointer;font-size:12px;letter-spacing:.1em;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;padding:70px 0 20px}
+.stage{position:relative;height:540px}
+.big{font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:.93;font-size:clamp(40px,6.8vw,108px);margin:0}
+.red{color:var(--red)}
+.sub{color:var(--muted);font-size:clamp(17px,2vw,23px);max-width:620px;margin:36px 0 44px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.fl{position:absolute;border-radius:28px;box-shadow:0 30px 80px -30px #000}
+.code{top:0;right:0;width:min(100%,410px);--r:12deg;transform:rotate(12deg);animation:flt 7s ease-in-out infinite;background:#0e0e10;border:1px solid var(--line);padding:24px 28px;font:500 14px/1.9 ui-monospace,Menlo,monospace}
+.dots i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.code .a{color:#7dd3fc}.code .b{color:#c084fc}.code .c{color:#86efac}.code .d{color:#b4a9ff}
+.white{bottom:10px;left:0;width:min(100%,310px);--r:-10deg;transform:rotate(-10deg);animation:flt2 8s ease-in-out -3s infinite;background:#fff;color:#111;padding:28px 32px}
+@keyframes flt{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(8px,-18px) rotate(calc(var(--r) + 2.5deg))}}
+@keyframes flt2{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(-8px,-14px) rotate(calc(var(--r) - 2.5deg))}}
+.white small{font-size:12px;letter-spacing:.2em;font-weight:700;color:#8a8a94;text-transform:uppercase}
+.white b{display:block;font-size:68px;line-height:1.1;font-weight:800;letter-spacing:-.04em}
+.white b span{font-size:30px;color:var(--red)}
+.bar{height:6px;border-radius:6px;background:var(--red);transform:rotate(-8deg);margin-top:14px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:70px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px;transition:border-color .2s}
+.card:hover{border-color:var(--red)}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.card p{margin:0;color:var(--muted)}
+.num{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:20;padding:16px}
+.modal form{width:min(430px,100%);background:#101012;border:1px solid var(--line);border-radius:30px;padding:32px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{flex:1;background:none;border:1px solid var(--line);border-radius:40px;padding:10px;font-weight:800;letter-spacing:.12em;font-size:12px;cursor:pointer}
+.tabs .on{background:var(--red);border-color:var(--red)}
+input[type=text],input[type=password]{width:100%;background:#0a0a0b;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+input:focus{border-color:var(--red);outline:0}
+.err{color:var(--bad);font-size:14px;min-height:22px;margin:6px 0}
+.lab{font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--red);text-transform:uppercase}
+h2.t{font-size:clamp(30px,5vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:8px 0 32px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.tile .v{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.tile small{color:var(--muted);font-size:12px;letter-spacing:.18em;font-weight:700;text-transform:uppercase}
+.tile.w{background:#fff;color:#111}.tile.w small{color:#8a8a94}.tile.w:hover{border-color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}.pillnav{display:none}.hero{grid-template-columns:1fr;padding-top:40px}.stage{height:470px;max-width:460px;margin:0 auto;width:100%}}
+.zone{border:2px dashed #2a2548;border-radius:26px;padding:34px;text-align:center;cursor:pointer;margin-bottom:16px;transition:all .2s;color:var(--muted)}
+.zone:hover,.zone.drag{border-color:var(--red);color:#fff;background:#15112b}
+.zone b{display:block;color:#fff;font-size:18px}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.doc{cursor:pointer;padding:20px;position:relative}
+.doc h4{margin:0 0 4px;font-size:16px;font-weight:700;word-break:break-word;padding-right:28px}
+.doc small{color:var(--muted)}
+.doc .x{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+.doc .x:hover{color:var(--red)}
+.act{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.act:last-child{border:0}.act span{color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:90px;margin-top:14px}
+.chart i{flex:1;background:var(--red);border-radius:8px 8px 3px 3px;min-height:4px;position:relative}
+.chart i:hover::after{content:attr(data-v);position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px;font-style:normal}
+.muted{color:var(--muted)}
+.ws{max-width:820px;margin:0 auto}
+.stream{display:flex;flex-direction:column;gap:26px;min-height:46vh;padding:30px 0 20px}
+.u{align-self:flex-end;background:var(--red);padding:10px 22px;border-radius:26px 26px 6px 26px;max-width:80%;font-weight:500}
+.b{white-space:pre-wrap;font-size:17px;line-height:1.9;max-width:720px}
+.cites{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cite{border:1px solid var(--red);color:var(--red);background:none;border-radius:30px;padding:2px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.cite:hover{background:var(--red);color:#fff}
+.think{color:var(--muted);animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.3}}
+.comp{position:sticky;bottom:16px;display:flex;gap:10px;background:#101012;border:1px solid var(--line);border-radius:50px;padding:8px 8px 8px 26px;box-shadow:0 20px 50px -20px #000}
+.comp input{flex:1;background:none;border:0;margin:0;padding:0;min-width:0;font-size:16px}
+.comp input:focus{outline:0}
+.sheet{border:1px solid var(--line);border-radius:26px;padding:26px;background:var(--panel)}
+.q{margin-bottom:20px}.q strong{display:block;margin-bottom:4px}.q label{display:block;padding:2px 0;cursor:pointer}.q input{accent-color:var(--red)}
+.drawer{position:fixed;top:14px;right:14px;bottom:14px;width:min(400px,calc(100% - 28px));background:#fff;color:#1a1a1f;border-radius:28px;padding:30px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.7,.2,1);overflow-y:auto;z-index:15;box-shadow:0 30px 80px -20px #000}
+.drawer.open{transform:none}
+.drawer small{font-size:12px;letter-spacing:.2em;font-weight:700;color:#8a8a94;text-transform:uppercase;display:flex;justify-content:space-between}
+.drawer small button{background:none;border:0;cursor:pointer;color:var(--red);font:inherit;font-weight:800}
+.drawer p{font-size:17px;line-height:2;margin:16px 0 0}
+mark{background:rgba(124,108,255,.25);color:inherit;border-bottom:2px solid var(--red);padding:1px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div class="wrap" id="root"></div><aside class="drawer" id="drawer"></aside>
+<script>
+const $=id=>document.getElementById(id);
+const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p)){if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e};
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const date=s=>new Date(s).toLocaleDateString("bn-BD",{day:"numeric",month:"short"});
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+// ---------- API ----------
+let token=localStorage.getItem("tk"),user=null;
+async function API(path,body,method){
+  const r=await fetch("/api/"+path,{method:method||(body?"POST":"GET"),headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&token&&!path.startsWith("auth")){logout();throw new Error("আবার লগইন করো")}
+  if(!r.ok)throw new Error(d.error||"সমস্যা হয়েছে ("+r.status+")");
+  return d;
+}
+function logout(){localStorage.removeItem("tk");token=null;user=null;landing()}
+
+// ---------- এমবেডিং ----------
+const DIM=1024,SPLIT=/[\s.,;:!?।()\[\]{}"'“”‘’\-–—\/\\|]+/;
+function hash(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+function embedHash(t){const v=new Float32Array(DIM);for(const w of t.toLowerCase().split(SPLIT)){if(!w)continue;v[hash("w:"+w)%DIM]+=2;const p="#"+w+"#";for(let i=0;i<p.length-2;i++)v[hash("c:"+p.slice(i,i+3))%DIM]+=1}let n=0;for(let i=0;i<DIM;i++)n+=v[i]*v[i];n=Math.sqrt(n)||1;for(let i=0;i<DIM;i++)v[i]/=n;return v}
+let extractor=null,stEl=null;
+const st=(t,bad)=>{if(stEl){stEl.textContent=t||"";stEl.style.color=bad?"var(--bad)":""}};
+async function getE5(){if(!extractor){st("সার্চ মডেল লোড হচ্ছে (প্রথমবার ডাউনলোড হয়)…");const{pipeline}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0");extractor=await pipeline("feature-extraction","Xenova/multilingual-e5-small",{progress_callback:p=>{if(p.status==="progress")st("মডেল ডাউনলোড: "+Math.round(p.progress)+"%")}})}return extractor}
+async function pickMethod(){try{await getE5();return"e5"}catch{st("");return"hash"}}
+async function embedMany(texts,kind,method){
+  if(method!=="e5")return texts.map(embedHash);
+  const ex=await getE5(),out=[];
+  for(let i=0;i<texts.length;i+=8){st(`এমবেডিং তৈরি হচ্ছে… ${Math.min(i+8,texts.length)}/${texts.length}`);const r=await ex(texts.slice(i,i+8).map(t=>`${kind}: ${t}`),{pooling:"mean",normalize:true});const d=r.dims[1];for(let j=0;j<r.dims[0];j++)out.push(r.data.slice(j*d,(j+1)*d))}
+  return out;
+}
+function chunk(text,size=800,overlap=100){text=text.replace(/[ \t]+/g," ").trim();const out=[];let s=0;while(s<text.length){let e=Math.min(s+size,text.length);if(e<text.length){let c=Math.max(text.lastIndexOf("।",e),text.lastIndexOf(".",e),text.lastIndexOf("\n",e));if(c<=s+size/2)c=text.lastIndexOf(" ",e);if(c>s)e=c+1}const p=text.slice(s,e).trim();if(p)out.push(p);if(e>=text.length)break;s=Math.max(e-overlap,s+1)}return out}
+async function readPages(f){const ext=f.name.split(".").pop().toLowerCase();
+  if(ext==="pdf"){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pages=[];for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();pages.push([i,c.items.map(x=>x.str).join(" ")])}return pages}
+  if(ext==="txt"||ext==="md")return[[1,await f.text()]];
+  throw new Error("শুধু PDF, TXT, MD সাপোর্ট করা হয়")}
+const llm=async(prompt,system)=>(await API("llm",{prompt,system})).text;
+
+// ---------- সাধারণ UI ----------
+function nav(items,right){return h("header",{class:"nav"},h("div",{class:"logo",onclick:()=>user?dashboard():landing()},"BANGLA AI",h("small",{},"STUDY ASSISTANT")),items&&h("nav",{class:"pillnav"},items),right)}
+const cta=(txt,fn,cls="")=>h("button",{class:"cta "+cls,onclick:fn},txt,h("span",{html:ARROW}));
+function mount(...n){$("root").replaceChildren(...n.flat());$("drawer").classList.remove("open");window.scrollTo(0,0)}
+
+// ---------- ল্যান্ডিং ----------
+function landing(){
+  mount(
+    nav([h("button",{onclick:()=>$("feats").scrollIntoView()},"Features"),h("button",{onclick:()=>authModal("login")},"Login")],cta("Create ID",()=>authModal("register"))),
+    h("section",{class:"hero"},h("div",{class:"hl"},
+      h("h1",{class:"big"},"Study",h("br"),h("span",{class:"red"},"Smarter"),h("br"),"Score Higher",h("span",{class:"red"},".")),
+      h("p",{class:"sub"},"লেকচার শিট আপলোড করো, প্রশ্ন করো, সারসংক্ষেপ আর কুইজ নাও। প্রতিটি উত্তরের সাথে মূল পাতা, আর তোমার নিজস্ব ড্যাশবোর্ডে সব হিসাব।"),
+      h("div",{class:"row"},cta("Get started",()=>authModal("register"),"big"),h("button",{class:"cta big ghost",onclick:()=>authModal("login")},"Login"))),
+      h("div",{class:"stage"},h("div",{class:"fl code"},h("div",{class:"dots"},h("i",{style:"background:#ff5f57"}),h("i",{style:"background:#febc2e"}),h("i",{style:"background:#28c840"})),
+        h("div",{html:'<span class="b">const</span> <span class="a">answer</span> = <span class="b">await</span> Study.<span class="a">ask</span>({<br>&nbsp;&nbsp;file: <span class="c">\'ভূগোল.pdf\'</span>,<br>&nbsp;&nbsp;q: <span class="c">\'পদ্মা কোথায় মিশেছে?\'</span>,<br>&nbsp;&nbsp;source: <span class="d">\'পৃষ্ঠা ৫\'</span><br>});'})),
+      h("div",{class:"fl white"},h("small",{},"Quiz score"),h("b",{html:'92<span>%</span>'}),h("small",{},"Student progress"),h("div",{class:"bar"})))),
+    h("section",{class:"feats",id:"feats"},
+      [["01","সোর্সসহ উত্তর","প্রতিটি উত্তরের পাশে কোন পাতা থেকে নেওয়া তা হাইলাইটসহ দেখো।"],["02","সারসংক্ষেপ ও কুইজ","এক ক্লিকে সারাংশ আর MCQ কুইজ, স্কোর সেভ হয়।"],["03","নিজস্ব ড্যাশবোর্ড","তোমার আইডিতে তোমার ডকুমেন্ট, অগ্রগতি আর কার্যকলাপ আলাদা থাকে।"]]
+      .map(([n,t,d])=>h("div",{class:"card"},h("div",{class:"num"},n),h("h3",{},t),h("p",{},d)))));
+}
+function authModal(mode){
+  let m=mode;const err=h("div",{class:"err"}),name=h("input",{type:"text",placeholder:"তোমার নাম",autocomplete:"name"}),id=h("input",{type:"text",placeholder:"ইউজার আইডি (ইংরেজি, সংখ্যা বা _)",autocomplete:"username"}),pw=h("input",{type:"password",placeholder:"পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",autocomplete:"current-password"});
+  const tabs=h("div",{class:"tabs"}),btn=h("button",{class:"cta",style:"width:100%;justify-content:center"});
+  const draw=()=>{tabs.replaceChildren(...[["login","Login"],["register","Create ID"]].map(([k,l])=>h("button",{type:"button",class:m===k?"on":"",onclick:()=>{m=k;draw()}},l)));name.style.display=m==="register"?"":"none";btn.replaceChildren("চালিয়ে যাও",h("span",{html:ARROW}));err.textContent=""};
+  const form=h("form",{onsubmit:async e=>{e.preventDefault();btn.disabled=true;try{const d=await API("auth/"+m,{name:name.value,username:id.value,password:pw.value});token=d.token;localStorage.setItem("tk",token);ov.remove();dashboard()}catch(x){err.textContent=x.message}btn.disabled=false}},tabs,name,id,pw,err,btn);
+  const ov=h("div",{class:"modal",onclick:e=>{if(e.target===ov)ov.remove()}},form);document.body.appendChild(ov);draw();(m==="register"?name:id).focus();
+}
+
+// ---------- ড্যাশবোর্ড ----------
+async function dashboard(){
+  mount(nav(null,h("div",{class:"chip"},"লোড হচ্ছে…")));
+  let me;try{me=await API("me")}catch(e){return}
+  user=me.user;
+  const stat=h("p",{class:"muted"}),zone=h("div",{class:"zone"},h("b",{},"ফাইল আপলোড করো"),"PDF, TXT বা MD · টেনে এনে ছাড়ো অথবা ক্লিক করো"),file=h("input",{type:"file",accept:".pdf,.txt,.md",style:"display:none"});
+  stEl=stat;
+  zone.onclick=()=>file.click();file.onchange=()=>file.files[0]&&processFile(file.files[0]);
+  zone.ondragover=e=>{e.preventDefault();zone.classList.add("drag")};zone.ondragleave=()=>zone.classList.remove("drag");
+  zone.ondrop=e=>{e.preventDefault();zone.classList.remove("drag");e.dataTransfer.files[0]&&processFile(e.dataTransfer.files[0])};
+  const s=me.stats,tile=(l,v,c="")=>h("div",{class:"card tile "+c},h("small",{},l),h("div",{class:"v"},v));
+  mount(
+    nav(null,h("div",{class:"chip"},me.user.name+" · @"+me.user.username,h("button",{onclick:logout},"LOGOUT"))),
+    h("div",{style:"padding:56px 0 0"},h("div",{class:"lab"},"Dashboard"),h("h2",{class:"t"},"স্বাগতম, "+me.user.name,h("span",{class:"red"},"."))),
+    h("div",{class:"tiles"},tile("Documents",bn(s.docs)),tile("Questions asked",bn(s.asks)),
+      h("div",{class:"card tile w"},h("small",{},"Avg quiz score"),h("div",{class:"v"},s.avg==null?"—":bn(s.avg)+"%"),h("div",{class:"bar",style:`width:${s.avg||0}%;transform:none`}))),
+    h("div",{class:"cols"},
+      h("div",{},h("div",{class:"lab",style:"margin-bottom:12px"},"Your documents"),zone,file,stat,
+        h("div",{class:"docs"},me.docs.length?me.docs.map(d=>h("div",{class:"card doc",onclick:()=>workspace(d.id)},h("h4",{},d.name),h("small",{},bn(d.n)+" অংশ · "+date(d.created_at)),
+          h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("মুছে ফেলবে?")){await API("docs/"+d.id,null,"DELETE");dashboard()}}},"✕"))):h("p",{class:"muted"},"এখনো কোনো ডকুমেন্ট নেই। প্রথম ফাইলটা আপলোড করো।"))),
+      h("div",{},h("div",{class:"card",style:"margin-bottom:16px"},h("div",{class:"lab"},"Quiz trend"),me.scores.length?h("div",{class:"chart"},me.scores.map(v=>h("i",{style:`height:${Math.max(v,4)}%`,"data-v":bn(v)+"%"}))):h("p",{class:"muted"},"কুইজ দিলে এখানে অগ্রগতি দেখাবে।")),
+        h("div",{class:"card"},h("div",{class:"lab",style:"margin-bottom:8px"},"Recent activity"),me.recent.length?me.recent.map(e=>h("div",{class:"act"},h("div",{},e.kind==="ask"?"প্রশ্ন":"কুইজ "+bn(e.score)+"/"+bn(e.total),h("br"),h("span",{},e.doc||"মুছে ফেলা ডকুমেন্ট")),h("span",{},date(e.created_at)))):h("p",{class:"muted"},"কোনো কার্যকলাপ নেই।")))));
+}
+async function processFile(f){
+  try{
+    st("ফাইল পড়া হচ্ছে…");const pages=await readPages(f),method=await pickMethod(),pieces=[];
+    for(const[p,t]of pages)for(const c of chunk(t,method==="e5"?400:800,method==="e5"?50:100))pieces.push({p,t:c});
+    if(!pieces.length)throw new Error("ফাইলে পড়ার মতো টেক্সট নেই (স্ক্যান করা PDF হলে OCR লাগবে)");
+    const vecs=await embedMany(pieces.map(x=>x.t),"passage",method),chunks=pieces.map((x,i)=>({...x,v:Array.from(vecs[i],n=>+n.toFixed(4))}));
+    if(JSON.stringify(chunks).length>4e6)throw new Error("ফাইলটি অনেক বড়, ছোট অংশে ভাগ করে আপলোড করো");
+    st("সেভ হচ্ছে…");await API("docs",{name:f.name,emb:method,chunks});dashboard();
+  }catch(e){st(e.message,true)}
+}
+
+// ---------- স্টাডি ওয়ার্কস্পেস ----------
+const SYS="তুমি একজন সহায়ক স্টাডি অ্যাসিস্ট্যান্ট। শুধু দেওয়া প্রসঙ্গ থেকে উত্তর দাও। প্রসঙ্গে উত্তর না থাকলে পরিষ্কার বলো যে ডকুমেন্টে তথ্য পাওয়া যায়নি, বানিয়ে বলবে না। প্রশ্নের ভাষাতেই উত্তর দাও এবং সোর্স নম্বর [১], [২] আকারে উল্লেখ করো।";
+function showSource(hit,q){
+  const words=q.toLowerCase().split(SPLIT).filter(w=>w.length>1),sents=hit.t.split(/(?<=[।.?!])\s*/).filter(Boolean);
+  let best=0,bs=-1;sents.forEach((s,i)=>{const sc=words.filter(w=>s.toLowerCase().includes(w)).length;if(sc>bs){bs=sc;best=i}});
+  $("drawer").replaceChildren(h("small",{},"পৃষ্ঠা "+bn(hit.p),h("button",{onclick:()=>$("drawer").classList.remove("open")},"CLOSE")),h("p",{},sents.map((s,i)=>i===best?h("mark",{},s+" "):s+" ")));
+  $("drawer").classList.add("open");
+}
+async function workspace(id){
+  mount(nav(null,h("div",{class:"chip"},"লোড হচ্ছে…")));
+  let doc;try{doc=await API("docs/"+id)}catch(e){return dashboard()}
+  const stream=h("div",{class:"stream"}),inp=h("input",{type:"text",placeholder:"ডকুমেন্ট নিয়ে প্রশ্ন করো…",autocomplete:"off"}),send=h("button",{class:"cta"},"পাঠাও"),tools=h("div",{class:"row"});
+  const say=(c,t)=>{const d=h("div",{class:c},t);stream.appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d};
+  const wrap=async(fn)=>{send.disabled=true;try{await fn()}catch(e){say("b","ত্রুটি: "+e.message)}send.disabled=false};
+  const text=()=>doc.chunks.map(c=>c.t).join("\n").slice(0,12000);
+  async function ask(){const q=inp.value.trim();if(!q)return;inp.value="";say("u",q);const w=say("think","খুঁজছি…");
+    await wrap(async()=>{stEl=w;const qv=(await embedMany([q],"query",doc.emb))[0];stEl=null;
+      const hits=doc.chunks.map(c=>{let s=0;for(let i=0;i<qv.length;i++)s+=c.v[i]*qv[i];return{...c,s}}).sort((a,b)=>b.s-a.s).slice(0,5);
+      const ctx=hits.map((c,i)=>`[${i+1}] (পৃষ্ঠা ${c.p})\n${c.t}`).join("\n\n");
+      const ans=await llm(`প্রসঙ্গ:\n${ctx}\n\nপ্রশ্ন: ${q}`,SYS);w.remove();
+      const b=say("b",ans);b.appendChild(h("div",{class:"cites"},hits.slice(0,3).map((c,i)=>h("button",{class:"cite",onclick:()=>showSource(c,q)},`[${bn(i+1)}] পৃষ্ঠা ${bn(c.p)}`))));
+      API("events",{kind:"ask",doc_id:id}).catch(()=>{})});
+  }
+  send.onclick=ask;inp.onkeydown=e=>{if(e.key==="Enter")ask()};
+  tools.append(h("button",{class:"cta ghost",onclick:()=>wrap(async()=>{const w=say("think","সারসংক্ষেপ তৈরি হচ্ছে…");const t=await llm("নিচের লেখাটির বাংলায় সারসংক্ষেপ লেখো (মূল পয়েন্টসহ, বুলেট আকারে):\n\n"+text(),"তুমি একজন দক্ষ স্টাডি অ্যাসিস্ট্যান্ট।");w.remove();say("b",t)})},"Summary"),
+    h("button",{class:"cta ghost",onclick:()=>wrap(async()=>{const w=say("think","কুইজ তৈরি হচ্ছে…");const raw=await llm('নিচের লেখা থেকে ৫টি বহুনির্বাচনি (MCQ) প্রশ্ন বাংলায় তৈরি করো। শুধু একটি JSON array দাও, অন্য কিছু নয়। প্রতিটি আইটেম: {"question":"...","options":["...","...","...","..."],"answer_index":0}\n\n'+text(),"তুমি একজন পরীক্ষক।");w.remove();
+      const m=raw.match(/\[[\s\S]*\]/);if(!m)throw new Error("কুইজ তৈরি করা যায়নি, আবার চেষ্টা করো");
+      const qs=JSON.parse(m[0]).filter(q=>q.question&&Array.isArray(q.options)&&q.options[q.answer_index]!==undefined);if(!qs.length)throw new Error("কোনো বৈধ প্রশ্ন পাওয়া যায়নি");renderQuiz(qs)})},"Quiz"));
+  function renderQuiz(qs){
+    const box=h("div",{class:"sheet"}),n=Date.now();
+    qs.forEach((z,i)=>box.append(h("div",{class:"q"},h("strong",{},`${bn(i+1)}. ${z.question}`),z.options.map((o,j)=>h("label",{},h("input",{type:"radio",name:`q${n}_${i}`,value:j})," "+o)))));
+    const g=h("button",{class:"cta"},"জমা দাও");
+    g.onclick=()=>{let s=0;qs.forEach((z,i)=>{const ins=[...box.querySelectorAll(`input[name=q${n}_${i}]`)],p=ins.find(x=>x.checked);ins.forEach(x=>{x.disabled=true;x.parentElement.style.color=+x.value===z.answer_index?"var(--ok)":""});if(p&&+p.value===z.answer_index)s++;else if(p)p.parentElement.style.color="var(--bad)"});
+      g.disabled=true;g.textContent=`স্কোর: ${bn(s)}/${bn(qs.length)}`;API("events",{kind:"quiz",doc_id:id,score:s,total:qs.length}).catch(()=>{})};
+    box.append(g);stream.appendChild(box);box.scrollIntoView({behavior:"smooth",block:"end"});
+  }
+  mount(nav(null,h("div",{class:"chip"},user.name+" · @"+user.username,h("button",{onclick:logout},"LOGOUT"))),
+    h("div",{class:"ws"},h("div",{style:"padding:44px 0 0"},h("button",{class:"cta ghost",onclick:dashboard},h("span",{html:ARROW.replace("M5 12h14M13 6l6 6-6 6","M19 12H5M11 6l-6 6 6 6")}),"Dashboard")),
+      h("h2",{class:"t",style:"margin:22px 0 18px;font-size:clamp(26px,4vw,44px)"},doc.name,h("span",{class:"red"},".")),tools,stream,h("div",{class:"comp"},inp,send)));
+  say("b","এই ডকুমেন্ট থেকে যা জানতে চাও জিজ্ঞেস করো। প্রতিটি উত্তরের সাথে মূল পাতাও দেখাব।");
+}
+
+(async()=>{if(token){try{await dashboard();return}catch{}}landing()})();
+</script>
+</body>
+</html>
