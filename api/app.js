@@ -52,7 +52,7 @@ const handler = async (req, res) => {
       const username = String(body.username || "").toLowerCase().trim(), pw = String(body.password || "");
       if (b === "register") {
         const name = String(body.name || "").trim();
-        if (!/^[a-z0-9_]{3,20}$/.test(username)) fail(422, "আইডি ৩–২০ অক্ষরের হতে হবে (ইংরেজি অক্ষর, সংখ্যা বা _)");
+        if (!/^[a-z0-9_.@+-]{3,60}$/.test(username)) fail(422, "আইডি ৩–৬০ অক্ষরের হতে হবে (ইংরেজি অক্ষর, সংখ্যা, . _ - অথবা ইমেইল)");
         if (!name || name.length > 60) fail(422, "নাম দাও");
         if (pw.length < 6) fail(422, "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে");
         try {
