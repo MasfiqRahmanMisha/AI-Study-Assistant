@@ -112,6 +112,7 @@ mark{background:rgba(124,108,255,.25);color:inherit;border-bottom:2px solid var(
 const $=id=>document.getElementById(id);
 const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const h=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p)){if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e};
+const tag=u=>u.includes("@")?u:"@"+u;
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const date=s=>new Date(s).toLocaleDateString("bn-BD",{day:"numeric",month:"short"});
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -169,7 +170,7 @@ function landing(){
       .map(([n,t,d])=>h("div",{class:"card"},h("div",{class:"num"},n),h("h3",{},t),h("p",{},d)))));
 }
 function authModal(mode){
-  let m=mode;const err=h("div",{class:"err"}),name=h("input",{type:"text",placeholder:"তোমার নাম",autocomplete:"name"}),id=h("input",{type:"text",placeholder:"ইউজার আইডি (ইংরেজি, সংখ্যা বা _)",autocomplete:"username"}),pw=h("input",{type:"password",placeholder:"পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",autocomplete:"current-password"});
+  let m=mode;const err=h("div",{class:"err"}),name=h("input",{type:"text",placeholder:"তোমার নাম",autocomplete:"name"}),id=h("input",{type:"text",placeholder:"ইউজার আইডি বা ইমেইল",autocomplete:"username"}),pw=h("input",{type:"password",placeholder:"পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",autocomplete:"current-password"});
   const tabs=h("div",{class:"tabs"}),btn=h("button",{class:"cta",style:"width:100%;justify-content:center"});
   const draw=()=>{tabs.replaceChildren(...[["login","Login"],["register","Create ID"]].map(([k,l])=>h("button",{type:"button",class:m===k?"on":"",onclick:()=>{m=k;draw()}},l)));name.style.display=m==="register"?"":"none";btn.replaceChildren("চালিয়ে যাও",h("span",{html:ARROW}));err.textContent=""};
   const form=h("form",{onsubmit:async e=>{e.preventDefault();btn.disabled=true;try{const d=await API("auth/"+m,{name:name.value,username:id.value,password:pw.value});token=d.token;localStorage.setItem("tk",token);ov.remove();dashboard()}catch(x){err.textContent=x.message}btn.disabled=false}},tabs,name,id,pw,err,btn);
@@ -188,7 +189,7 @@ async function dashboard(){
   zone.ondrop=e=>{e.preventDefault();zone.classList.remove("drag");e.dataTransfer.files[0]&&processFile(e.dataTransfer.files[0])};
   const s=me.stats,tile=(l,v,c="")=>h("div",{class:"card tile "+c},h("small",{},l),h("div",{class:"v"},v));
   mount(
-    nav(null,h("div",{class:"chip"},me.user.name+" · @"+me.user.username,h("button",{onclick:logout},"LOGOUT"))),
+    nav(null,h("div",{class:"chip"},me.user.name+" · "+tag(me.user.username),h("button",{onclick:logout},"LOGOUT"))),
     h("div",{style:"padding:56px 0 0"},h("div",{class:"lab"},"Dashboard"),h("h2",{class:"t"},"স্বাগতম, "+me.user.name,h("span",{class:"red"},"."))),
     h("div",{class:"tiles"},tile("Documents",bn(s.docs)),tile("Questions asked",bn(s.asks)),
       h("div",{class:"card tile w"},h("small",{},"Avg quiz score"),h("div",{class:"v"},s.avg==null?"—":bn(s.avg)+"%"),h("div",{class:"bar",style:`width:${s.avg||0}%;transform:none`}))),
@@ -246,7 +247,7 @@ async function workspace(id){
       g.disabled=true;g.textContent=`স্কোর: ${bn(s)}/${bn(qs.length)}`;API("events",{kind:"quiz",doc_id:id,score:s,total:qs.length}).catch(()=>{})};
     box.append(g);stream.appendChild(box);box.scrollIntoView({behavior:"smooth",block:"end"});
   }
-  mount(nav(null,h("div",{class:"chip"},user.name+" · @"+user.username,h("button",{onclick:logout},"LOGOUT"))),
+  mount(nav(null,h("div",{class:"chip"},user.name+" · "+tag(user.username),h("button",{onclick:logout},"LOGOUT"))),
     h("div",{class:"ws"},h("div",{style:"padding:44px 0 0"},h("button",{class:"cta ghost",onclick:dashboard},h("span",{html:ARROW.replace("M5 12h14M13 6l6 6-6 6","M19 12H5M11 6l-6 6 6 6")}),"Dashboard")),
       h("h2",{class:"t",style:"margin:22px 0 18px;font-size:clamp(26px,4vw,44px)"},doc.name,h("span",{class:"red"},".")),tools,stream,h("div",{class:"comp"},inp,send)));
   say("b","এই ডকুমেন্ট থেকে যা জানতে চাও জিজ্ঞেস করো। প্রতিটি উত্তরের সাথে মূল পাতাও দেখাব।");
