@@ -25,7 +25,7 @@ function verify(t) {
 const hashPw = (pw) => { const s = crypto.randomBytes(16).toString("hex"); return `${s}$${crypto.scryptSync(pw, s, 32).toString("hex")}`; };
 const checkPw = (pw, st) => { const [s, h] = st.split("$"); return crypto.timingSafeEqual(crypto.scryptSync(pw, s, 32), Buffer.from(h, "hex")); };
 
-const hits = new Map();
+const hits = new Map(), ehits = new Map();
 async function gemini(prompt, system) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw Object.assign(new Error("সার্ভারে GEMINI_API_KEY সেট করা নেই"), { code: 500 });
@@ -38,6 +38,21 @@ async function gemini(prompt, system) {
   const t = d.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!t) throw Object.assign(new Error("AI থেকে উত্তর পাওয়া যায়নি"), { code: 502 });
   return t;
+}
+
+async function geminiEmbed(texts, kind) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw Object.assign(new Error("সার্ভারে GEMINI_API_KEY সেট করা নেই"), { code: 500 });
+  const model = process.env.GEMINI_EMBED_MODEL || "gemini-embedding-001";
+  const taskType = kind === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT";
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ requests: texts.map((t) => ({ model: `models/${model}`, content: { parts: [{ text: t }] }, taskType, outputDimensionality: 768 })) }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error?.message || `এমবেডিং সার্ভিস ত্রুটি (${r.status})`), { code: 502 });
+  if (!Array.isArray(d.embeddings) || d.embeddings.length !== texts.length) throw Object.assign(new Error("এমবেডিং ফলাফল সঠিক নয়"), { code: 502 });
+  // ছোট মাপে কেটে নিলে ভেক্টর নরমালাইজড থাকে না, তাই এখানে করে দেওয়া হয়
+  return d.embeddings.map((e) => { const v = e.values, n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1; return v.map((x) => +(x / n).toFixed(4)); });
 }
 
 const handler = async (req, res) => {
@@ -91,7 +106,7 @@ const handler = async (req, res) => {
       }
       if (req.method === "POST") {
         const { name, emb, chunks } = body;
-        if (!name || !["hash", "e5"].includes(emb) || !Array.isArray(chunks) || !chunks.length || chunks.length > 1500) fail(422, "ডকুমেন্ট সঠিক নয়");
+        if (!name || !["hash", "gem"].includes(emb) || !Array.isArray(chunks) || !chunks.length || chunks.length > 1500) fail(422, "ডকুমেন্ট সঠিক নয়");
         const r = await q("INSERT INTO docs(user_id,name,emb,n,chunks) VALUES($1,$2,$3,$4,$5) RETURNING id", [uid, String(name).slice(0, 200), emb, chunks.length, JSON.stringify(chunks)]);
         return send(201, { id: r.rows[0].id });
       }
@@ -108,6 +123,15 @@ const handler = async (req, res) => {
       if (kind === "quiz" && !(Number.isInteger(score) && Number.isInteger(total) && total > 0 && score >= 0 && score <= total)) fail(422, "স্কোর সঠিক নয়");
       await q("INSERT INTO events(user_id,kind,doc_id,score,total) VALUES($1,$2,$3,$4,$5)", [uid, kind, Number.isInteger(doc_id) ? doc_id : null, kind === "quiz" ? score : null, kind === "quiz" ? total : null]);
       return send(201, { ok: true });
+    }
+
+    if (a === "embed" && req.method === "POST") {
+      const now = Date.now(), recent = (ehits.get(uid) || []).filter((t) => now - t < 60000);
+      if (recent.length >= 40) fail(429, "অনেক বেশি অনুরোধ, এক মিনিট পরে চেষ্টা করো");
+      ehits.set(uid, [...recent, now]);
+      const { texts, kind } = body;
+      if (!Array.isArray(texts) || !texts.length || texts.length > 50 || !texts.every((t) => typeof t === "string" && t.trim() && t.length <= 3000)) fail(422, "টেক্সট সঠিক নয়");
+      return send(200, { vectors: await geminiEmbed(texts, kind === "query" ? "query" : "doc") });
     }
 
     if (a === "llm" && req.method === "POST") {
