@@ -98,11 +98,14 @@ h2.t{font-size:clamp(30px,5vw,58px);font-weight:800;letter-spacing:-.03em;line-h
 .comp input:focus{outline:0}
 .sheet{border:1px solid var(--line);border-radius:26px;padding:26px;background:var(--panel)}
 .q{margin-bottom:20px}.q strong{display:block;margin-bottom:4px}.q label{display:block;padding:2px 0;cursor:pointer}.q input{accent-color:var(--red)}
-.drawer{position:fixed;top:14px;right:14px;bottom:14px;width:min(400px,calc(100% - 28px));background:#fff;color:#1a1a1f;border-radius:28px;padding:30px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.7,.2,1);overflow-y:auto;z-index:15;box-shadow:0 30px 80px -20px #000}
+.drawer{position:fixed;top:14px;right:14px;bottom:14px;width:min(520px,calc(100% - 28px));background:#fff;color:#1a1a1f;border-radius:28px;padding:30px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.7,.2,1);overflow-y:auto;z-index:15;box-shadow:0 30px 80px -20px #000}
 .drawer.open{transform:none}
 .drawer small{font-size:12px;letter-spacing:.2em;font-weight:700;color:#8a8a94;text-transform:uppercase;display:flex;justify-content:space-between}
 .drawer small button{background:none;border:0;cursor:pointer;color:var(--red);font:inherit;font-weight:800}
 .drawer p{font-size:17px;line-height:2;margin:16px 0 0}
+.pgw{position:relative;margin-top:16px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #e4e4ea}.pgw canvas{display:block}
+.hl{position:absolute;background:rgba(124,108,255,.32);outline:1px solid rgba(124,108,255,.65);mix-blend-mode:multiply;border-radius:2px}
+.lnk{background:none;border:0;color:var(--red);cursor:pointer;font-weight:700;margin-top:14px;padding:0}
 mark{background:rgba(124,108,255,.25);color:inherit;border-bottom:2px solid var(--red);padding:1px 0}
 html,body{overflow-x:hidden}
 .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -170,6 +173,9 @@ async function readPages(f){const ext=f.name.split(".").pop().toLowerCase();
   if(ext==="pdf"){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pages=[];for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();pages.push([i,c.items.map(x=>x.str).join(" ")])}return pages}
   if(ext==="txt"||ext==="md")return[[1,await f.text()]];
   throw new Error("শুধু PDF, TXT, MD সাপোর্ট করা হয়")}
+const idb=new Promise((res,rej)=>{const r=indexedDB.open("files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});idb.catch(()=>{});
+const fx=async(mode,fn)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+const saveFile=(id,b)=>fx("readwrite",s=>s.put(b,id)).catch(()=>{}),loadFile=id=>fx("readonly",s=>s.get(id)).catch(()=>null),dropFile=id=>fx("readwrite",s=>s.delete(id)).catch(()=>{});
 const llm=async(prompt,system)=>(await API("llm",{prompt,system})).text;
 
 // ---------- সাধারণ UI ----------
@@ -219,7 +225,7 @@ async function dashboard(){
     h("div",{class:"cols"},
       h("div",{},h("div",{class:"lab",style:"margin-bottom:12px"},"Your documents"),zone,file,stat,
         h("div",{class:"docs"},me.docs.length?me.docs.map(d=>h("div",{class:"card doc",onclick:()=>workspace(d.id)},h("h4",{},d.name),h("small",{},bn(d.n)+" অংশ · "+date(d.created_at)),
-          h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("মুছে ফেলবে?")){await API("docs/"+d.id,null,"DELETE");dashboard()}}},"✕"))):h("p",{class:"muted"},"এখনো কোনো ডকুমেন্ট নেই। প্রথম ফাইলটা আপলোড করো।"))),
+          h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("মুছে ফেলবে?")){await API("docs/"+d.id,null,"DELETE");dropFile(d.id);dashboard()}}},"✕"))):h("p",{class:"muted"},"এখনো কোনো ডকুমেন্ট নেই। প্রথম ফাইলটা আপলোড করো।"))),
       h("div",{},h("div",{class:"card",style:"margin-bottom:16px"},h("div",{class:"lab"},"Quiz trend"),me.scores.length?h("div",{class:"chart"},me.scores.map(v=>h("i",{style:`height:${Math.max(v,4)}%`,"data-v":bn(v)+"%"}))):h("p",{class:"muted"},"কুইজ দিলে এখানে অগ্রগতি দেখাবে।")),
         h("div",{class:"card"},h("div",{class:"lab",style:"margin-bottom:8px"},"Recent activity"),me.recent.length?me.recent.map(e=>h("div",{class:"act"},h("div",{},e.kind==="ask"?"প্রশ্ন":"কুইজ "+bn(e.score)+"/"+bn(e.total),h("br"),h("span",{},e.doc||"মুছে ফেলা ডকুমেন্ট")),h("span",{},date(e.created_at)))):h("p",{class:"muted"},"কোনো কার্যকলাপ নেই।")))));
 }
@@ -232,21 +238,48 @@ async function processFile(f){
     try{vecs=await embedMany(texts,"passage","gem")}catch(e){method="hash";st("স্মার্ট সার্চ এখন পাওয়া যাচ্ছে না, সাধারণ সার্চ দিয়ে সেভ করছি…");vecs=await embedMany(texts,"passage","hash")}
     const chunks=pieces.map((x,i)=>({...x,v:Array.from(vecs[i],n=>+n.toFixed(4))}));
     if(JSON.stringify(chunks).length>4e6)throw new Error("ফাইলটি অনেক বড়, ছোট অংশে ভাগ করে আপলোড করো");
-    st("সেভ হচ্ছে…");await API("docs",{name:f.name,emb:method,chunks});dashboard();
+    st("সেভ হচ্ছে…");const saved=await API("docs",{name:f.name,emb:method,chunks});if(/\.pdf$/i.test(f.name))await saveFile(saved.id,f);dashboard();
   }catch(e){st(e.message,true)}
 }
 
 // ---------- স্টাডি ওয়ার্কস্পেস ----------
 const SYS="তুমি একজন সহায়ক স্টাডি অ্যাসিস্ট্যান্ট। শুধু দেওয়া প্রসঙ্গ থেকে উত্তর দাও। প্রসঙ্গে উত্তর না থাকলে পরিষ্কার বলো যে ডকুমেন্টে তথ্য পাওয়া যায়নি, বানিয়ে বলবে না। প্রশ্নের ভাষাতেই উত্তর দাও এবং সোর্স নম্বর [১], [২] আকারে উল্লেখ করো।";
+let pdfBlob=null,pdfDoc=null;
+// প্রশ্ন+উত্তরের বিরল শব্দগুলো যেখানে সবচেয়ে বেশি মেলে, পাতার সেই K টা টেক্সট-অংশ বেছে নেয়
+function pickWindow(low,words,K=10){
+  const wt=words.map(w=>{const df=low.filter(t=>t.includes(w)).length;return df?1/df:0});
+  let best=0,at=-1;
+  for(let i=0;i<=Math.max(low.length-K,0);i++){const txt=low.slice(i,i+K).join(" ");let sc=0;words.forEach((w,j)=>{if(wt[j]&&txt.includes(w))sc+=wt[j]});if(sc>best){best=sc;at=i}}
+  return at;
+}
 function showSource(hit,q){
-  const words=q.toLowerCase().split(SPLIT).filter(w=>w.length>1),sents=hit.t.split(/(?<=[।.?!])\s*/).filter(Boolean);
-  let best=0,bs=-1;sents.forEach((s,i)=>{const sc=words.filter(w=>s.toLowerCase().includes(w)).length;if(sc>bs){bs=sc;best=i}});
-  $("drawer").replaceChildren(h("small",{},"পৃষ্ঠা "+bn(hit.p),h("button",{onclick:()=>$("drawer").classList.remove("open")},"CLOSE")),h("p",{},sents.map((s,i)=>i===best?h("mark",{},s+" "):s+" ")));
-  $("drawer").classList.add("open");
+  const dr=$("drawer"),words=[...new Set(q.toLowerCase().split(SPLIT).filter(x=>x.length>2))];
+  const head=()=>h("small",{},"পৃষ্ঠা "+bn(hit.p),h("button",{onclick:()=>dr.classList.remove("open")},"CLOSE"));
+  const textView=(back)=>{
+    const sents=hit.t.split(/(?<=[।.?!])\s*/).filter(Boolean);let bi=0,bs=-1;
+    sents.forEach((x,i)=>{const sc=words.filter(w=>x.toLowerCase().includes(w)).length;if(sc>bs){bs=sc;bi=i}});
+    dr.replaceChildren(head(),h("p",{},sents.map((x,i)=>i===bi?h("mark",{},x+" "):x+" ")),back&&h("button",{class:"lnk",onclick:back},"আসল পাতা দেখো"));
+  };
+  dr.classList.add("open");
+  if(!pdfBlob||!window.pdfjsLib)return textView();
+  dr.replaceChildren(head(),h("p",{},"পাতা লোড হচ্ছে…"));
+  (async()=>{
+    pdfDoc=pdfDoc||await pdfjsLib.getDocument({data:new Uint8Array(await pdfBlob.arrayBuffer())}).promise;
+    const page=await pdfDoc.getPage(hit.p),w=Math.max(dr.clientWidth-60,260),v0=page.getViewport({scale:1}),dpr=Math.min(window.devicePixelRatio||1,2);
+    const css=page.getViewport({scale:w/v0.width}),vp=page.getViewport({scale:w/v0.width*dpr}),cv=h("canvas"),wrap=h("div",{class:"pgw"},cv);
+    cv.width=vp.width;cv.height=vp.height;cv.style.width=css.width+"px";cv.style.height=css.height+"px";
+    await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    const items=(await page.getTextContent()).items.filter(i=>i.str&&i.str.trim()),K=10,at=pickWindow(items.map(i=>i.str.toLowerCase()),words,K);
+    if(at>=0)items.slice(at,at+K).forEach(it=>{const t=pdfjsLib.Util.transform(css.transform,it.transform),ht=Math.hypot(t[2],t[3]);
+      wrap.appendChild(h("div",{class:"hl",style:`left:${t[4]}px;top:${t[5]-ht}px;width:${it.width*css.scale}px;height:${ht*1.15}px`}))});
+    dr.replaceChildren(head(),wrap,h("button",{class:"lnk",onclick:()=>textView(()=>showSource(hit,q))},"শুধু টেক্সট দেখো"));
+    wrap.querySelector(".hl")?.scrollIntoView({block:"center"});
+  })().catch(()=>textView());
 }
 async function workspace(id){
   mount(nav(null,h("div",{class:"chip"},"লোড হচ্ছে…")));
   let doc;try{doc=await API("docs/"+id)}catch(e){return dashboard()}
+  pdfBlob=await loadFile(id);pdfDoc=null;
   const stream=h("div",{class:"stream"}),inp=h("input",{type:"text",placeholder:"ডকুমেন্ট নিয়ে প্রশ্ন করো…",autocomplete:"off"}),send=h("button",{class:"cta"},"পাঠাও"),tools=h("div",{class:"row"});
   const say=(c,t)=>{const d=h("div",{class:c},t);stream.appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d};
   const wrap=async(fn)=>{send.disabled=true;try{await fn()}catch(e){say("b","ত্রুটি: "+e.message)}send.disabled=false};
@@ -256,7 +289,7 @@ async function workspace(id){
       const hits=doc.chunks.map(c=>{let s=0;for(let i=0;i<qv.length;i++)s+=c.v[i]*qv[i];return{...c,s}}).sort((a,b)=>b.s-a.s).slice(0,5);
       const ctx=hits.map((c,i)=>`[${i+1}] (পৃষ্ঠা ${c.p})\n${c.t}`).join("\n\n");
       const ans=await llm(`প্রসঙ্গ:\n${ctx}\n\nপ্রশ্ন: ${q}`,SYS);w.remove();
-      const b=say("b",ans);b.appendChild(h("div",{class:"cites"},hits.slice(0,3).map((c,i)=>h("button",{class:"cite",onclick:()=>showSource(c,q)},`[${bn(i+1)}] পৃষ্ঠা ${bn(c.p)}`))));
+      const b=say("b",ans);b.appendChild(h("div",{class:"cites"},hits.slice(0,3).map((c,i)=>h("button",{class:"cite",onclick:()=>showSource(c,q+" "+ans)},`[${bn(i+1)}] পৃষ্ঠা ${bn(c.p)}`))));
       API("events",{kind:"ask",doc_id:id}).catch(()=>{})});
   }
   send.onclick=ask;inp.onkeydown=e=>{if(e.key==="Enter")ask()};
