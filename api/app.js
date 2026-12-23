@@ -154,8 +154,9 @@ const handler = async (req, res) => {
       const recent = (await q("SELECT e.kind,e.score,e.total,e.created_at,d.name doc FROM events e LEFT JOIN docs d ON d.id=e.doc_id WHERE e.user_id=$1 ORDER BY e.id DESC LIMIT 8", [uid])).rows;
       const scores = recent.filter((e) => e.kind === "quiz").reverse().map((e) => Math.round((e.score / e.total) * 100));
       const chats = (await q("SELECT c.id,c.doc_id,c.title,c.updated_at,d.name doc FROM chats c LEFT JOIN docs d ON d.id=c.doc_id WHERE c.user_id=$1 ORDER BY c.updated_at DESC LIMIT 6", [uid])).rows;
+      const chatCount = Number((await q("SELECT COUNT(*) c FROM chats WHERE user_id=$1", [uid])).rows[0].c);
       const t = Number(sum.t);
-      return send(200, { user, docs, recent, scores, chats, stats: { docs: docs.length, asks, avg: t ? Math.round((Number(sum.s) / t) * 100) : null } });
+      return send(200, { user, docs, recent, scores, chats, stats: { docs: docs.length, asks, chats: chatCount, avg: t ? Math.round((Number(sum.s) / t) * 100) : null } });
     }
 
     if (a === "docs") {
