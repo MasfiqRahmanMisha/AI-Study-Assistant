@@ -139,6 +139,55 @@ html,body{overflow-x:hidden}
  .zone{padding:24px}.sub{margin:24px 0 30px}h2.t{margin-bottom:22px}
  .u{max-width:90%}.b{font-size:16px}
 }
+/* ---- অ্যাপ শেল: বাঁ ড্রয়ার + মূল অংশ ---- */
+.app{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:100vh;position:relative}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px;border-right:1px solid var(--line);background:rgba(10,10,12,.88);backdrop-filter:blur(10px);z-index:30}
+.sbrand{font-weight:800;color:var(--red);font-size:19px;line-height:1.1;cursor:pointer;letter-spacing:-.02em;padding:4px 8px 18px}
+.sbrand small{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:700}
+.snew{width:100%;justify-content:center;margin-bottom:10px}
+.snav{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;color:#d8d8de;font-weight:700;text-align:left}
+.snav:hover,.snav.on{background:#17171a;color:#fff}
+.slab{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;padding:18px 10px 6px}
+.slist{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px}
+.sg{font-size:12px;color:var(--muted);padding:12px 8px 4px;font-weight:700}
+.si{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;cursor:pointer;font-size:14.5px}
+.si:hover{background:#151518}.si.on{background:#1b1740}
+.si .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.si .x{background:none;border:0;color:var(--muted);cursor:pointer;opacity:0;transition:opacity .15s;flex:none}
+.si:hover .x,.si.on .x{opacity:1}.si .x:hover{color:var(--bad)}
+.sm2{font-size:13px;padding:6px 10px}
+.sfoot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800;flex:none}
+.sw{flex:1;min-width:0;line-height:1.3}.sw b,.sw small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sw small{color:var(--muted);font-size:12px}
+.lo{background:var(--line);border:0;border-radius:30px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.1em;cursor:pointer}
+.mainwrap{min-width:0}.topbar{display:none}.scrim{display:none}
+.mainc{padding:36px clamp(16px,3vw,48px) 80px;max-width:1180px;margin:0 auto}
+.ib{background:none;border:1px solid var(--line);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+.pick{width:min(460px,100%);background:#101012;border:1px solid var(--line);border-radius:28px;padding:28px;max-height:80vh;overflow:auto}
+.pick h3{margin:0 0 8px}.pk{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px;cursor:pointer;word-break:break-word}.pk:hover{border-color:var(--red)}
+/* ---- নতুন ড্যাশবোর্ড ---- */
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.cont{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#2a2166 0%,#14112b 55%,#101012 100%);border:1px solid #2e2868;border-radius:28px;padding:26px 30px;margin-bottom:16px}
+.cont h3{margin:6px 0 4px;font-size:clamp(18px,2.4vw,24px);font-weight:800}
+.ti{width:42px;height:42px;border-radius:14px;background:#1c1840;color:var(--red);display:grid;place-items:center;margin-bottom:14px}
+.ts{color:#7a7a86;font-size:13px}
+.tile.w{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ring{position:relative;width:86px;height:86px;flex:none}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.zi{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1c1840;color:var(--red);margin-bottom:10px}
+.fi{display:inline-grid;place-items:center;min-width:46px;height:36px;padding:0 10px;border-radius:12px;background:#1c1840;color:var(--red);font-size:12px;font-weight:800;letter-spacing:.08em;margin-bottom:12px}
+.doc{transition:transform .2s,border-color .2s}.doc:hover{transform:translateY(-3px)}
+.wh{display:flex;align-items:center;gap:14px;margin-bottom:18px}.wh .fi{margin:0}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .3s;background:#0c0c0e}
+ .app.sopen .side{transform:none}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:25}
+ .app.sopen .scrim{opacity:1;pointer-events:auto}
+ .topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,9,10,.92);backdrop-filter:blur(8px);z-index:20}
+ .mainc{padding:22px 14px 70px}
+ .cont{padding:20px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -192,9 +241,57 @@ const saveFile=(id,b)=>fx("readwrite",s=>s.put(b,id)).catch(()=>{}),loadFile=id=
 const llm=async(prompt,system)=>(await API("llm",{prompt,system})).text;
 
 // ---------- সাধারণ UI ----------
+const ico=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={plus:ico('<path d="M12 5v14M5 12h14"/>'),menu:ico('<path d="M4 7h16M4 12h16M4 17h16"/>'),dash:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  file:ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),up:ico('<path d="M12 16V4M6 10l6-6 6 6M5 20h14"/>'),chat:ico('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>'),q:ico('<path d="M12 17h.01M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.2-1.6 2.4"/>'),star:ico('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')};
 function nav(items,right){return h("header",{class:"nav"},h("div",{class:"logo",onclick:()=>user?dashboard():landing()},"BANGLA AI",h("small",{},"STUDY ASSISTANT")),items&&h("nav",{class:"pillnav"},items),right)}
 const cta=(txt,fn,cls="")=>h("button",{class:"cta "+cls,onclick:fn},txt,h("span",{html:ARROW}));
-function mount(...n){$("root").replaceChildren(...n.flat());$("drawer").classList.remove("open");window.scrollTo(0,0)}
+let sideEl=null,mainEl=null,cur={doc:null,chat:null,page:"dash"},wsApi=null,sideChats=[];
+function mount(...n){const r=$("root");r.className="wrap";sideEl=null;mainEl=null;wsApi=null;r.replaceChildren(...n.flat());$("drawer").classList.remove("open");window.scrollTo(0,0)}
+// লগইন করা অবস্থায় সব পেজে একই বাঁ-পাশের ড্রয়ার (চ্যাট হিস্টোরি) থাকে
+function appMount(page,...n){
+  const root=$("root");
+  if(!sideEl||!root.contains(sideEl)){
+    root.className="app";sideEl=h("aside",{class:"side"});mainEl=h("main",{class:"mainc"});
+    root.replaceChildren(h("div",{class:"scrim",onclick:()=>root.classList.remove("sopen")}),sideEl,
+      h("div",{class:"mainwrap"},h("div",{class:"topbar"},h("button",{class:"ib",title:"মেনু",onclick:()=>root.classList.add("sopen"),html:I.menu}),h("div",{class:"logo",onclick:()=>dashboard()},"BANGLA AI")),mainEl));
+  }
+  cur.page=page;mainEl.replaceChildren(...n.flat());window.scrollTo(0,0);$("drawer").classList.remove("open");root.classList.remove("sopen");
+  renderSide();refreshSide();
+}
+function groupChats(list){
+  const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),g={};
+  list.forEach(c=>{const t=new Date(c.updated_at).getTime(),i=t>=d0?0:t>=d0-864e5?1:t>=d0-7*864e5?2:3;(g[i]=g[i]||[]).push(c)});
+  return["আজ","গতকাল","গত ৭ দিন","আরও পুরোনো"].map((label,i)=>({label,items:g[i]||[]})).filter(x=>x.items.length);
+}
+function renderSide(){
+  if(!sideEl)return;const u=user||{name:"",username:""},groups=groupChats(sideChats);
+  const openChat=c=>{$("root").classList.remove("sopen");cur.page==="chat"&&cur.doc===c.doc_id&&wsApi?wsApi.openChat(c.id):workspace(c.doc_id,c.id)};
+  sideEl.replaceChildren(
+    h("div",{class:"sbrand",onclick:()=>dashboard()},"BANGLA AI",h("small",{},"STUDY ASSISTANT")),
+    h("button",{class:"cta snew",onclick:()=>{$("root").classList.remove("sopen");newChatAny()}},h("span",{html:I.plus}),"New chat"),
+    h("button",{class:"snav"+(cur.page==="dash"?" on":""),onclick:()=>dashboard()},h("span",{html:I.dash}),"Dashboard"),
+    h("div",{class:"slab"},"Chats"),
+    h("div",{class:"slist"},sideChats.length?groups.map(g=>h("div",{},h("div",{class:"sg"},g.label),g.items.map(c=>h("div",{class:"si"+(c.id===cur.chat?" on":""),onclick:()=>openChat(c)},
+      h("span",{class:"st"},c.title,h("small",{},c.doc||"")),h("button",{class:"x",title:"মুছে ফেলো",onclick:e=>{e.stopPropagation();delChat(c)}},"✕"))))):h("p",{class:"muted sm2"},"এখনো কোনো চ্যাট নেই। একটি ডকুমেন্ট খুলে প্রশ্ন করলে এখানে জমা হবে।")),
+    h("div",{class:"sfoot"},h("div",{class:"av"},((u.name||"?").trim()[0]||"?").toUpperCase()),h("div",{class:"sw"},h("b",{},u.name),h("small",{},tag(u.username||""))),h("button",{class:"lo",onclick:logout},"LOGOUT")));
+}
+async function refreshSide(){try{sideChats=await API("chats");renderSide()}catch{}}
+async function delChat(c){
+  if(!confirm("এই চ্যাট মুছে ফেলবে?"))return;
+  try{await API("chats/"+c.id,null,"DELETE")}catch(e){return alert(e.message)}
+  if(c.id===cur.chat)wsApi?wsApi.newChat():cur.chat=null;
+  sideChats=sideChats.filter(x=>x.id!==c.id);renderSide();refreshSide();
+  if(cur.page==="dash")dashboard();
+}
+async function newChatAny(){
+  if(cur.page==="chat"&&wsApi){wsApi.newChat();return}
+  let docs;try{docs=(await API("me")).docs}catch{return}
+  if(!docs.length){await dashboard();return alert("আগে একটি ডকুমেন্ট আপলোড করো")}
+  if(docs.length===1)return workspace(docs[0].id,null);
+  const ov=h("div",{class:"modal",onclick:e=>{if(e.target===ov)ov.remove()}},h("div",{class:"pick"},h("h3",{},"কোন ডকুমেন্ট নিয়ে চ্যাট করবে?"),docs.map(d=>h("button",{class:"pk",onclick:()=>{ov.remove();workspace(d.id,null)}},d.name))));
+  document.body.appendChild(ov);
+}
 
 // ---------- ল্যান্ডিং ----------
 function landing(){
@@ -253,28 +350,31 @@ function authModal(mode){
 
 // ---------- ড্যাশবোর্ড ----------
 async function dashboard(){
-  mount(nav(null,h("div",{class:"chip"},"লোড হচ্ছে…")));
+  cur.doc=null;cur.chat=null;wsApi=null;
+  appMount("dash",h("p",{class:"muted"},"লোড হচ্ছে…"));
   let me;try{me=await API("me")}catch(e){return}
   user=me.user;
-  const stat=h("p",{class:"muted"}),zone=h("div",{class:"zone"},h("b",{},"ফাইল আপলোড করো"),"PDF, TXT বা MD · টেনে এনে ছাড়ো অথবা ক্লিক করো"),file=h("input",{type:"file",accept:".pdf,.txt,.md",style:"display:none"});
-  stEl=stat;
-  zone.onclick=()=>file.click();file.onchange=()=>file.files[0]&&processFile(file.files[0]);
+  const stat=h("p",{class:"muted"}),file=h("input",{type:"file",accept:".pdf,.txt,.md",style:"display:none"}),
+    zone=h("div",{class:"zone"},h("span",{class:"zi",html:I.up}),h("b",{},"ফাইল আপলোড করো"),"PDF, TXT বা MD · টেনে এনে ছাড়ো অথবা ক্লিক করো");
+  stEl=stat;zone.onclick=()=>file.click();file.onchange=()=>file.files[0]&&processFile(file.files[0]);
   zone.ondragover=e=>{e.preventDefault();zone.classList.add("drag")};zone.ondragleave=()=>zone.classList.remove("drag");
   zone.ondrop=e=>{e.preventDefault();zone.classList.remove("drag");e.dataTransfer.files[0]&&processFile(e.dataTransfer.files[0])};
-  const chatsCard=h("div",{class:"card",style:"margin-bottom:16px"},h("div",{class:"lab",style:"margin-bottom:8px"},"Chat history"),
-    (me.chats||[]).length?me.chats.map(c=>h("div",{class:"act",style:"cursor:pointer",onclick:()=>workspace(c.doc_id,c.id)},h("div",{},c.title,h("br"),h("span",{},c.doc||"")),h("span",{},date(c.updated_at)))):h("p",{class:"muted"},"এখনো কোনো চ্যাট নেই। ডকুমেন্ট খুলে প্রশ্ন করলে এখানে জমা হবে।"));
-  const s=me.stats,tile=(l,v,c="")=>h("div",{class:"card tile "+c},h("small",{},l),h("div",{class:"v"},v));
-  mount(
-    nav(null,userChip(me.user)),
-    h("div",{style:"padding:56px 0 0"},h("div",{class:"lab"},"Dashboard"),h("h2",{class:"t"},"স্বাগতম, "+me.user.name,h("span",{class:"red"},"."))),
-    h("div",{class:"tiles"},tile("Documents",bn(s.docs)),tile("Questions asked",bn(s.asks)),
-      h("div",{class:"card tile w"},h("small",{},"Avg quiz score"),h("div",{class:"v"},s.avg==null?"—":bn(s.avg)+"%"),h("div",{class:"bar",style:`width:${s.avg||0}%;transform:none`}))),
+  const s=me.stats,hr=new Date().getHours(),greet=hr<5?"শুভ রাত্রি":hr<12?"শুভ সকাল":hr<17?"শুভ অপরাহ্ন":hr<20?"শুভ সন্ধ্যা":"শুভ রাত্রি",last=(me.chats||[])[0];
+  const tile=(ic,label,v)=>h("div",{class:"card tile"},h("div",{class:"ti",html:ic}),h("small",{},label),h("div",{class:"v"},v));
+  const r=34,c2=2*Math.PI*r,ring=h("div",{class:"ring",html:`<svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="#e7e7ef" stroke-width="9"/><circle cx="43" cy="43" r="${r}" fill="none" stroke="#7c6cff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c2}" stroke-dashoffset="${c2*(1-(s.avg||0)/100)}" transform="rotate(-90 43 43)"/></svg><b>${s.avg==null?"—":bn(s.avg)+"%"}</b>`});
+  appMount("dash",
+    h("div",{class:"dh"},h("div",{},h("div",{class:"lab"},"Dashboard"),h("h2",{class:"t",style:"margin:6px 0 0"},greet+", "+me.user.name,h("span",{class:"red"},"."))),
+      h("div",{class:"row"},h("button",{class:"cta",onclick:newChatAny},h("span",{html:I.plus}),"New chat"),h("button",{class:"cta ghost",onclick:()=>file.click()},h("span",{html:I.up}),"Upload"))),
+    last?h("div",{class:"cont"},h("div",{},h("div",{class:"lab"},"Continue where you left off"),h("h3",{},last.title),h("div",{class:"muted"},(last.doc||"")+" · "+date(last.updated_at))),cta("Continue",()=>workspace(last.doc_id,last.id)))
+        :h("div",{class:"cont"},h("div",{},h("div",{class:"lab"},"Start here"),h("h3",{},me.docs.length?"একটি ডকুমেন্ট বেছে প্রশ্ন করা শুরু করো":"প্রথম ফাইলটা আপলোড করো"),h("div",{class:"muted"},"লেকচার শিট থেকে প্রশ্ন, সারসংক্ষেপ আর কুইজ")),me.docs.length?cta("New chat",newChatAny):cta("Upload",()=>file.click())),
+    h("div",{class:"tiles"},tile(I.file,"Documents",bn(s.docs)),tile(I.chat,"Chats",bn(s.chats||0)),tile(I.q,"Questions asked",bn(s.asks)),
+      h("div",{class:"card tile w"},h("div",{},h("small",{},"Avg quiz score"),h("div",{class:"v"},s.avg==null?"—":bn(s.avg)+"%"),h("div",{class:"ts"},s.avg==null?"কুইজ দিলে হিসাব আসবে":"সব কুইজের গড়")),ring)),
     h("div",{class:"cols"},
       h("div",{},h("div",{class:"lab",style:"margin-bottom:12px"},"Your documents"),zone,file,stat,
-        h("div",{class:"docs"},me.docs.length?me.docs.map(d=>h("div",{class:"card doc",onclick:()=>workspace(d.id)},h("h4",{},d.name),h("small",{},bn(d.n)+" অংশ · "+date(d.created_at)),
-          h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("মুছে ফেলবে?")){await API("docs/"+d.id,null,"DELETE");dropFile(d.id);dashboard()}}},"✕"))):h("p",{class:"muted"},"এখনো কোনো ডকুমেন্ট নেই। প্রথম ফাইলটা আপলোড করো।"))),
+        h("div",{class:"docs"},me.docs.length?me.docs.map(d=>h("div",{class:"card doc",onclick:()=>workspace(d.id,null)},h("div",{class:"fi"},(d.name.split(".").pop()||"").toUpperCase().slice(0,4)),h("h4",{},d.name),h("small",{},bn(d.n)+" অংশ · "+date(d.created_at)),
+          h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("মুছে ফেলবে?")){await API("docs/"+d.id,null,"DELETE");dropFile(d.id);dashboard()}}},"✕"))):h("p",{class:"muted"},"এখনো কোনো ডকুমেন্ট নেই।"))),
       h("div",{},h("div",{class:"card",style:"margin-bottom:16px"},h("div",{class:"lab"},"Quiz trend"),me.scores.length?h("div",{class:"chart"},me.scores.map(v=>h("i",{style:`height:${Math.max(v,4)}%`,"data-v":bn(v)+"%"}))):h("p",{class:"muted"},"কুইজ দিলে এখানে অগ্রগতি দেখাবে।")),
-        chatsCard,h("div",{class:"card"},h("div",{class:"lab",style:"margin-bottom:8px"},"Recent activity"),me.recent.length?me.recent.map(e=>h("div",{class:"act"},h("div",{},e.kind==="ask"?"প্রশ্ন":"কুইজ "+bn(e.score)+"/"+bn(e.total),h("br"),h("span",{},e.doc||"মুছে ফেলা ডকুমেন্ট")),h("span",{},date(e.created_at)))):h("p",{class:"muted"},"কোনো কার্যকলাপ নেই।")))));
+        h("div",{class:"card"},h("div",{class:"lab",style:"margin-bottom:8px"},"Recent activity"),me.recent.length?me.recent.map(e=>h("div",{class:"act"},h("div",{},e.kind==="ask"?"প্রশ্ন করেছ":"কুইজ "+bn(e.score)+"/"+bn(e.total),h("br"),h("span",{},e.doc||"মুছে ফেলা ডকুমেন্ট")),h("span",{},date(e.created_at)))):h("p",{class:"muted"},"কোনো কার্যকলাপ নেই।")))));
 }
 async function processFile(f){
   try{
@@ -334,36 +434,40 @@ function showSource(hit,q){
     wrap.querySelector(".pghl")?.scrollIntoView({block:"center"});
   })().catch(()=>textView());
 }
+const SYS2="তুমি একজন সহায়ক স্টাডি অ্যাসিস্ট্যান্ট। নিয়ম: (১) আগে দেওয়া প্রসঙ্গ (ডকুমেন্ট) থেকে উত্তর দাও এবং ব্যবহৃত সোর্স নম্বর [১], [২] আকারে লেখো। (২) আগের কথোপকথন দেখে ফলো-আপ প্রশ্ন (যেমন 'আরেকটু বিস্তারিত', 'উদাহরণ দাও', 'সহজ করে বলো') বুঝে নাও। (৩) প্রসঙ্গে উত্তর না থাকলে এক লাইনে বলো যে ডকুমেন্টে এটা নেই, তারপর '(ডকুমেন্টের বাইরে থেকে)' লিখে সাধারণ জ্ঞান থেকে সংক্ষেপে উত্তর দাও; ডকুমেন্টের নামে কিছু বানিয়ে বলবে না। (৪) প্রশ্নের ভাষাতেই উত্তর দাও (ইংরেজি পরিভাষা ইংরেজিতেই রাখো)। (৫) উত্তরের একদম শেষ লাইনে শুধু `SOURCES: 1,3` লেখো (যে নম্বরগুলো থেকে সত্যিই তথ্য নিয়েছ); কোনো সোর্স না নিলে `SOURCES: none`।";
+const FOLLOW=/(আরেকটু|আরও|আরো|বিস্তারিত|বিশদ|সহজ|উদাহরণ|আবার|কেন\??$|কীভাবে|পরেরটা|চালিয়ে|সংক্ষেপে|ছোট করে|বুঝিনি|বুঝলাম না|more|detail|elaborate|example|simpl|again|continue|why|how|explain|next|shorter|clarify)/i;
+const OVERVIEW=/(কী নিয়ে|কি নিয়ে|কোন বিষয়|কোন টপিক|টপিক|বিষয়বস্তু|সূচি|রূপরেখা|outline|overview|what is this|about this|topics?|contents?)/i;
+const INTENT_QUIZ=/(কুইজ|quiz|mcq|এমসিকিউ|পরীক্ষা নাও)/i,INTENT_SUM=/(সারসংক্ষেপ|সারাংশ|summary|summari[sz]e)/i;
+const pageOf=q=>{const m=q.match(/(?:পৃষ্ঠা|পাতা|page|pg\.?|p\.)\s*(?:নম্বর\s*|no\.?\s*)?([০-৯0-9]{1,4})|([০-৯0-9]{1,4})\s*(?:নম্বর\s*)?(?:পৃষ্ঠা|পাতা)/i);return m?+String(m[1]||m[2]).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)):0};
+const stripSrc=a=>{const m=a.match(/\n?\s*SOURCES:\s*([\d,\s]+|none)\s*$/i);return m?{text:a.slice(0,m.index).trim(),ids:/none/i.test(m[1])?[]:m[1].split(",").map(x=>+x.trim()).filter(Boolean)}:{text:a.trim(),ids:null}};
+
 async function workspace(id,openChat){
-  mount(nav(null,h("div",{class:"chip"},"লোড হচ্ছে…")));
+  cur.doc=id;cur.chat=openChat||null;wsApi=null;
+  appMount("chat",h("p",{class:"muted"},"লোড হচ্ছে…"));
   let doc;try{doc=await API("docs/"+id)}catch(e){return dashboard()}
   pdfBlob=await loadFile(id);pdfDoc=null;
-  let chatId=null;
-  const stream=h("div",{class:"stream"}),inp=h("input",{type:"text",placeholder:"ডকুমেন্ট নিয়ে প্রশ্ন করো…",autocomplete:"off"}),send=h("button",{class:"cta"},"পাঠাও"),tools=h("div",{class:"row"}),hist=h("aside",{class:"hist"});
+  let chatId=null,convo=[],lastSources=[];
+  const stream=h("div",{class:"stream"}),inp=h("input",{type:"text",placeholder:"ডকুমেন্ট নিয়ে প্রশ্ন করো…",autocomplete:"off"}),send=h("button",{class:"cta"},"পাঠাও"),tools=h("div",{class:"row"});
   const say=(c,t)=>{const d=h("div",{class:c},t);stream.appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d};
   const wrap=async fn=>{send.disabled=true;try{await fn()}catch(e){stream.querySelectorAll(".think").forEach(n=>n.remove());say("b","ত্রুটি: "+e.message)}stEl=null;send.disabled=false};
   const text=()=>{const all=doc.chunks.map(c=>c.t).join("\n");if(all.length<=12000)return all;const n=6,w=2000,step=Math.floor((all.length-w)/(n-1));return Array.from({length:n},(_,i)=>all.slice(i*step,i*step+w)).join("\n...\n")};
-  const addBot=(content,sources,q)=>{const b=say("b");rich(b,content);if(sources&&sources.length)b.appendChild(h("div",{class:"cites"},sources.map((c,i)=>h("button",{class:"cite",onclick:()=>showSource(c,(q||"")+" "+content)},`[${bn(i+1)}] পৃষ্ঠা ${bn(c.p)}`))));return b};
-  const greet=()=>say("b","এই ডকুমেন্ট থেকে যা জানতে চাও জিজ্ঞেস করো। প্রতিটি উত্তরের সাথে মূল পাতাও দেখাব।");
+  const spread=n=>{const L=doc.chunks.length;return Array.from({length:Math.min(n,L)},(_,i)=>doc.chunks[Math.floor(i*(L-1)/Math.max(n-1,1))])};
+  const addBot=(content,sources,q)=>{const b=say("b");rich(b,content);if(sources&&sources.length)b.appendChild(h("div",{class:"cites"},sources.map((c,i)=>h("button",{class:"cite",onclick:()=>showSource(c,(q||"")+" "+content)},`[${bn(c.n||i+1)}] পৃষ্ঠা ${bn(c.p)}`))));return b};
+  const greet=()=>say("b","এই ডকুমেন্ট থেকে যা জানতে চাও জিজ্ঞেস করো। আগের কথার সূত্র ধরে ফলো-আপ প্রশ্নও করতে পারো ('আরেকটু বিস্তারিত', 'উদাহরণ দাও')। প্রতিটি উত্তরের সাথে মূল পাতাও দেখাব।");
 
-  // ---------- চ্যাট ইতিহাস ----------
-  async function save(items){try{const d=await API("messages",{chat_id:chatId,doc_id:id,items});chatId=d.chat_id;loadHist()}catch(e){}}
-  async function loadHist(){
-    let rows=[];try{rows=await API("chats/doc/"+id)}catch{}
-    hist.replaceChildren(h("div",{class:"lab",style:"margin-bottom:12px"},"Chat history"),
-      h("button",{class:"cta ghost",style:"width:100%;justify-content:center;margin-bottom:12px",onclick:newChat},"+ New chat"),
-      ...(rows.length?rows.map(r=>h("div",{class:"hi"+(r.id===chatId?" on":""),onclick:()=>openById(r.id)},h("span",{class:"ht"},r.title),
-        h("button",{class:"x",title:"মুছে ফেলো",onclick:async e=>{e.stopPropagation();if(confirm("এই চ্যাট মুছে ফেলবে?")){await API("chats/"+r.id,null,"DELETE");r.id===chatId?newChat():loadHist()}}},"✕"))):[h("p",{class:"muted"},"কোনো সেভ করা চ্যাট নেই।")]));
-  }
-  function newChat(){chatId=null;stream.replaceChildren();greet();loadHist();hist.classList.remove("show")}
+  // ---------- সেভ, নতুন চ্যাট, পুরোনো চ্যাট খোলা ----------
+  async function save(items){try{const d=await API("messages",{chat_id:chatId,doc_id:id,items});chatId=d.chat_id;cur.chat=chatId;refreshSide()}catch(e){}}
+  function newChat(){chatId=null;cur.chat=null;convo=[];lastSources=[];stream.replaceChildren();greet();renderSide();inp.focus()}
   async function openById(cid){
-    try{const d=await API("chats/"+cid);chatId=cid;stream.replaceChildren();let lastUser="";
-      d.messages.forEach(m=>{if(m.role==="user"){lastUser=m.content;say("u",m.content)}else addBot(m.content,m.sources,lastUser)});
-      loadHist();hist.classList.remove("show")}catch(e){say("b","ত্রুটি: "+e.message)}
+    try{const d=await API("chats/"+cid);chatId=cid;cur.chat=cid;convo=[];lastSources=[];stream.replaceChildren();let lastUser="";
+      d.messages.forEach(m=>{convo.push({role:m.role,content:m.content});if(m.role==="user"){lastUser=m.content;say("u",m.content)}else{addBot(m.content,m.sources,lastUser);lastSources=m.sources||[]}});
+      renderSide()}catch(e){say("b","ত্রুটি: "+e.message)}
   }
+  wsApi={newChat,openChat:openById};
 
+  // ---------- পুরো ডকুমেন্ট ব্যাখ্যা/সারসংক্ষেপ (অংশে অংশে) ----------
   const SECTION=8000;
-  const sections=()=>{const out=[];let cur=null;for(const c of doc.chunks){if(!cur||cur.text.length>=SECTION){cur={from:c.p,to:c.p,text:""};out.push(cur)}cur.text+=(cur.text?"\n":"")+c.t;cur.to=c.p}return out};
+  const sections=()=>{const out=[];let c0=null;for(const c of doc.chunks){if(!c0||c0.text.length>=SECTION){c0={from:c.p,to:c.p,text:""};out.push(c0)}c0.text+=(c0.text?"\n":"")+c.t;c0.to=c.p}return out};
   const llmR=async(p,sys)=>{try{return await llm(p,sys)}catch(e){if(!/এক মিনিট/.test(e.message))throw e;await new Promise(r=>setTimeout(r,21000));return llm(p,sys)}};
   let runParts=[];
   async function fullRun(kind,start,userMsg,shown){
@@ -379,28 +483,39 @@ async function workspace(id,openChat){
     if(end<secs.length){const b=say("b");b.append(h("button",{class:"cta ghost",onclick:()=>{b.remove();wrap(()=>fullRun(kind,end,userMsg,true))}},`আরও চালাও (অংশ ${bn(end+1)}–${bn(Math.min(secs.length,end+8))}, মোট ${bn(secs.length)})`));return}
     if(!ex&&secs.length>1){const w=say("think","সামগ্রিক সারসংক্ষেপ তৈরি হচ্ছে…");const t=await llmR("নিচে একটি ডকুমেন্টের অংশ-ভিত্তিক সারসংক্ষেপ দেওয়া হলো। এগুলো মিলিয়ে পুরো ডকুমেন্টের একটি সংক্ষিপ্ত সামগ্রিক সারসংক্ষেপ বাংলায় লেখো:\n\n"+runParts.join("\n\n").slice(0,25000),"তুমি একজন দক্ষ স্টাডি অ্যাসিস্ট্যান্ট।");w.remove();const msg="সামগ্রিক সারসংক্ষেপ\n\n"+t;addBot(msg);await save([{role:"assistant",content:msg}])}
   }
+
+  // ---------- সাধারণ প্রশ্ন: কথোপকথনের সূত্র + পৃষ্ঠা/ওভারভিউ + ডকুমেন্টের বাইরের জ্ঞান ----------
   async function ask(){
     const q=inp.value.trim();if(!q)return;inp.value="";say("u",q);
+    if(INTENT_QUIZ.test(q)&&q.length<60){await wrap(quizRun);return}
     if(WHOLE.test(q)){await wrap(()=>fullRun("explain",0,q,true));return}
+    if(INTENT_SUM.test(q)&&q.length<60){await wrap(()=>fullRun("summary",0,q,true));return}
     const w=say("think","খুঁজছি…");
     await wrap(async()=>{
-      stEl=w;const qv=(await embedMany([q],"query",doc.emb))[0];stEl=null;
-      const hits=doc.chunks.map(c=>{let s=0;for(let i=0;i<qv.length;i++)s+=c.v[i]*qv[i];return{...c,s}}).sort((a,b)=>b.s-a.s).slice(0,5);
-      const ctx=hits.map((c,i)=>`[${i+1}] (পৃষ্ঠা ${c.p})\n${c.t}`).join("\n\n");
-      const ans=await llm(`প্রসঙ্গ:\n${ctx}\n\nপ্রশ্ন: ${q}`,SYS);w.remove();
-      const src=hits.slice(0,3).map(c=>({p:c.p,t:c.t.slice(0,1200)}));addBot(ans,src,q);
+      const follow=convo.length>0&&(q.split(/\s+/).length<=5||FOLLOW.test(q)),lastQ=[...convo].reverse().find(m=>m.role==="user"),rq=follow&&lastQ?lastQ.content+" "+q:q;
+      stEl=w;const qv=(await embedMany([rq],"query",doc.emb))[0];stEl=null;
+      const top=doc.chunks.map(c=>{let s=0;for(let i=0;i<qv.length;i++)s+=c.v[i]*qv[i];return{...c,s}}).sort((a,b)=>b.s-a.s).slice(0,6),extra=[];
+      const pg=pageOf(q);if(pg)doc.chunks.filter(c=>c.p===pg).slice(0,4).forEach(c=>extra.push(c));
+      if(follow)lastSources.forEach(s=>{const c=doc.chunks.find(c=>c.p===s.p&&c.t.startsWith(s.t.slice(0,40)));if(c)extra.push(c)});
+      if(OVERVIEW.test(q))spread(6).forEach(c=>extra.push({...c,t:c.t.slice(0,350)}));
+      const seen=new Set(),use=[];for(const c of[...extra,...top]){const k=c.p+"|"+c.t.slice(0,40);if(!seen.has(k)){seen.add(k);use.push(c)}}
+      use.splice(10);
+      const ctx=use.map((c,i)=>`[${i+1}] (পৃষ্ঠা ${c.p})\n${c.t}`).join("\n\n"),hist=convo.slice(-4).map(m=>(m.role==="user"?"ব্যবহারকারী: ":"সহকারী: ")+m.content.slice(0,600)).join("\n");
+      const raw=await llm(`${hist?`আগের কথোপকথন:\n${hist}\n\n`:""}প্রসঙ্গ (ডকুমেন্ট থেকে):\n${ctx}\n\nপ্রশ্ন: ${q}`,SYS2);w.remove();
+      const{text:ans,ids}=stripSrc(raw),all=use.map((c,i)=>({p:c.p,t:c.t.slice(0,1200),n:i+1})),src=ids===null?all.slice(0,3):all.filter(x=>ids.includes(x.n)).slice(0,4);
+      addBot(ans,src,q);convo.push({role:"user",content:q},{role:"assistant",content:ans});lastSources=src;
       API("events",{kind:"ask",doc_id:id}).catch(()=>{});
       await save([{role:"user",content:q},{role:"assistant",content:ans,sources:src}]);
     });
   }
   send.onclick=ask;inp.onkeydown=e=>{if(e.key==="Enter")ask()};
-  tools.append(
-    h("button",{class:"cta ghost hbtn",onclick:()=>hist.classList.toggle("show")},"History"),
-    h("button",{class:"cta ghost",onclick:()=>wrap(()=>fullRun("summary",0,"সারসংক্ষেপ"))},"Summary"),
-    h("button",{class:"cta ghost",onclick:()=>wrap(()=>fullRun("explain",0,"পুরো ম্যাটেরিয়াল ব্যাখ্যা করো"))},"Explain all"),
-    h("button",{class:"cta ghost",onclick:()=>wrap(async()=>{const w=say("think","কুইজ তৈরি হচ্ছে…");const raw=await llm('নিচের লেখা থেকে ৫টি বহুনির্বাচনি (MCQ) প্রশ্ন বাংলায় তৈরি করো। শুধু একটি JSON array দাও, অন্য কিছু নয়। প্রতিটি আইটেম: {"question":"...","options":["...","...","...","..."],"answer_index":0}\n\n'+text(),"তুমি একজন পরীক্ষক।");w.remove();
-      const m=raw.match(/\[[\s\S]*\]/);if(!m)throw new Error("কুইজ তৈরি করা যায়নি, আবার চেষ্টা করো");
-      const qs=JSON.parse(m[0]).filter(q=>q.question&&Array.isArray(q.options)&&q.options[q.answer_index]!==undefined);if(!qs.length)throw new Error("কোনো বৈধ প্রশ্ন পাওয়া যায়নি");renderQuiz(qs)})},"Quiz"));
+
+  async function quizRun(){
+    const w=say("think","কুইজ তৈরি হচ্ছে…");
+    const raw=await llm('নিচের লেখা থেকে ৫টি বহুনির্বাচনি (MCQ) প্রশ্ন বাংলায় তৈরি করো। শুধু একটি JSON array দাও, অন্য কিছু নয়। প্রতিটি আইটেম: {"question":"...","options":["...","...","...","..."],"answer_index":0}\n\n'+text(),"তুমি একজন পরীক্ষক।");w.remove();
+    const m=raw.match(/\[[\s\S]*\]/);if(!m)throw new Error("কুইজ তৈরি করা যায়নি, আবার চেষ্টা করো");
+    const qs=JSON.parse(m[0]).filter(q=>q.question&&Array.isArray(q.options)&&q.options[q.answer_index]!==undefined);if(!qs.length)throw new Error("কোনো বৈধ প্রশ্ন পাওয়া যায়নি");renderQuiz(qs);
+  }
   function renderQuiz(qs){
     const box=h("div",{class:"sheet"}),n=Date.now();
     qs.forEach((z,i)=>box.append(h("div",{class:"q"},h("strong",{},`${bn(i+1)}. ${z.question}`),z.options.map((o,j)=>h("label",{},h("input",{type:"radio",name:`q${n}_${i}`,value:j})," "+o)))));
@@ -410,11 +525,14 @@ async function workspace(id,openChat){
       save([{role:"assistant",content:`কুইজ সম্পন্ন: স্কোর ${bn(s)}/${bn(qs.length)}`}])};
     box.append(g);stream.appendChild(box);box.scrollIntoView({behavior:"smooth",block:"end"});
   }
-  mount(nav(null,userChip(user)),
-    h("div",{class:"wsgrid"},hist,
-      h("div",{class:"ws"},h("div",{style:"padding:44px 0 0"},h("button",{class:"cta ghost",onclick:dashboard},h("span",{html:ARROW.replace("M5 12h14M13 6l6 6-6 6","M19 12H5M11 6l-6 6 6 6")}),"Dashboard")),
-        h("h2",{class:"t",style:"margin:22px 0 18px;font-size:clamp(26px,4vw,44px)"},doc.name,h("span",{class:"red"},".")),tools,stream,h("div",{class:"comp"},inp,send))));
-  loadHist();
+  tools.append(
+    h("button",{class:"cta ghost",onclick:()=>wrap(()=>fullRun("summary",0,"সারসংক্ষেপ"))},"Summary"),
+    h("button",{class:"cta ghost",onclick:()=>wrap(()=>fullRun("explain",0,"পুরো ম্যাটেরিয়াল ব্যাখ্যা করো"))},"Explain all"),
+    h("button",{class:"cta ghost",onclick:()=>wrap(quizRun)},"Quiz"),
+    h("button",{class:"cta ghost",onclick:newChat},h("span",{html:I.plus}),"New chat"));
+  appMount("chat",h("div",{class:"ws"},
+    h("div",{class:"wh"},h("div",{class:"fi"},(doc.name.split(".").pop()||"").toUpperCase().slice(0,4)),h("h2",{class:"t",style:"margin:0;font-size:clamp(22px,3.2vw,34px)"},doc.name,h("span",{class:"red"},"."))),
+    tools,stream,h("div",{class:"comp"},inp,send)));
   if(openChat)openById(openChat);else greet();
 }
 
